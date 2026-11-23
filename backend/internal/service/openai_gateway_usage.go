@@ -247,10 +247,16 @@ func (s *OpenAIGatewayService) recordAppliedUsage(ctx context.Context, input *Op
 		result.Model,
 	)
 	billingModels = s.filterCNProviderBillingModelCandidates(ctx, account, apiKey, billingModels)
-	serviceTier := ""
-	if result.ServiceTier != nil {
-		serviceTier = strings.TrimSpace(*result.ServiceTier)
+	// Keep the forwarded tier intact. Use the same accounting tier for every
+	// price calculation, the usage row, and downstream account statistics.
+	usageServiceTier := result.ServiceTier
+	if group := apiKey.Group; group != nil && group.FreeOpenAIUltrafast &&
+		groupSupportsOpenAIFast(group.Platform) && billingAccount != nil && billingAccount.IsOpenAI() &&
+		normalizeBillingServiceTier(optionalStringValue(usageServiceTier)) == OpenAIFastTierUltrafast {
+		standard := "standard"
+		usageServiceTier = &standard
 	}
+	serviceTier := optionalStringValue(usageServiceTier)
 	longContextBillingGate := openAILongContextBillingGate(billingAccount)
 	modelLongContextExempt := openAISubscriptionLongContextExempt(billingAccount, result)
 	cost, err = s.calculateOpenAIRecordUsageCost(
@@ -407,7 +413,7 @@ func (s *OpenAIGatewayService) recordAppliedUsage(ctx context.Context, input *Op
 		UpstreamModel:            optionalTrimmedStringPtr(result.UpstreamModel),
 		UpstreamResponseModel:    optionalTrimmedStringPtr(result.UpstreamResponseModel),
 		UpstreamModelMismatch:    upstreamModelMismatch(sentModel, result.UpstreamResponseModel),
-		ServiceTier:              result.ServiceTier,
+		ServiceTier:              usageServiceTier,
 		ReasoningEffort:          result.ReasoningEffort,
 		RequestedReasoningEffort: coalesceRequestedReasoningEffort(result.RequestedReasoningEffort, result.ReasoningEffort),
 		InboundEndpoint:          optionalTrimmedStringPtr(input.InboundEndpoint),
