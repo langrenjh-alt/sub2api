@@ -336,6 +336,10 @@ export default {
 
   // Usage
   usage: {
+    balanceAlerts: '大户余额提醒',
+    grossProfit: '毛利润',
+    grossMargin: '毛利率',
+
     title: '使用记录',
     description: '查看和分析您的 API 使用历史',
     costDetails: '费用明细',

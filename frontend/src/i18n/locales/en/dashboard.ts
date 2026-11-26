@@ -331,6 +331,10 @@ export default {
 
   // Usage
   usage: {
+    balanceAlerts: 'Large customer balance alerts',
+    grossProfit: 'Gross profit',
+    grossMargin: 'Gross margin',
+
     title: 'Usage Records',
     description: 'View and analyze your API usage history',
     costDetails: 'Cost Breakdown',

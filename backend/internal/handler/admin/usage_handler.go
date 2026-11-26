@@ -182,6 +182,15 @@ func (h *UsageHandler) List(c *gin.Context) {
 		endTime = &t
 	}
 
+	if raw := c.Query("rolling_24h_end"); raw != "" {
+		end, e := time.Parse(time.RFC3339, raw)
+		if e != nil {
+			response.BadRequest(c, "Invalid rolling_24h_end")
+			return
+		}
+		start := end.Add(-24 * time.Hour)
+		startTime, endTime = &start, &end
+	}
 	params := pagination.PaginationParams{
 		Page:      page,
 		PageSize:  pageSize,
@@ -343,6 +352,14 @@ func (h *UsageHandler) Stats(c *gin.Context) {
 		endTime = now
 	}
 
+	if raw := c.Query("rolling_24h_end"); raw != "" {
+		end, e := time.Parse(time.RFC3339, raw)
+		if e != nil {
+			response.BadRequest(c, "Invalid rolling_24h_end")
+			return
+		}
+		startTime, endTime = end.Add(-24*time.Hour), end
+	}
 	// Build filters and call GetStatsWithFilters
 	filters := usagestats.UsageLogFilters{
 		UserID:                userID,

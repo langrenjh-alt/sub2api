@@ -1,7 +1,7 @@
 <template>
   <AppLayout>
     <div class="space-y-6">
-      <UsageStatsCards :stats="usageStats" />
+      <UsageStatsCards show-profit :stats="usageStats" />
       <!-- Charts Section -->
       <div class="space-y-4">
         <ShCard class="card p-4">
@@ -298,9 +298,10 @@ const getGranularityForRange = (start: string, end: string): 'day' | 'hour' => {
   const daysDiff = Math.ceil((endTime - startTime) / (1000 * 60 * 60 * 24))
   return daysDiff <= 1 ? 'hour' : 'day'
 }
+const rollingEnd = () => new Date(Math.floor(Date.now() / 1000) * 1000).toISOString()
 const defaultRange = getLast24HoursRangeDates()
 const startDate = ref(defaultRange.start); const endDate = ref(defaultRange.end)
-const filters = ref<AdminUsageQueryParams>({ user_id: undefined, model: undefined, group_id: undefined, request_type: undefined, native_compaction_v2: null, billing_type: null, start_date: startDate.value, end_date: endDate.value })
+const filters = ref<AdminUsageQueryParams>({ rolling_24h_end: rollingEnd(), user_id: undefined, model: undefined, group_id: undefined, request_type: undefined, native_compaction_v2: null, billing_type: null, start_date: startDate.value, end_date: endDate.value })
 const pagination = reactive({ page: 1, page_size: getPersistedPageSize(), total: 0 })
 const sortState = reactive({
   sort_by: 'created_at',
@@ -334,6 +335,7 @@ const applyRouteQueryFilters = () => {
   filters.value = {
     ...filters.value,
     user_id: queryUserId,
+    rolling_24h_end: queryStartDate || queryEndDate ? undefined : filters.value.rolling_24h_end,
     start_date: startDate.value,
     end_date: endDate.value
   }
@@ -365,6 +367,7 @@ const onDateRangeChange = (range: { startDate: string; endDate: string; preset: 
   endDate.value = range.endDate
   filters.value = {
     ...filters.value,
+    rolling_24h_end: range.preset === 'last24Hours' ? rollingEnd() : undefined,
     start_date: range.startDate,
     end_date: range.endDate
   }
@@ -402,6 +405,7 @@ const loadLogs = async () => {
 }
 const loadStats = async (force = false) => {
   const seq = ++statsReqSeq
+  usageStats.value = null
   endpointStatsLoading.value = true
   try {
     const requestType = filters.value.request_type
@@ -534,6 +538,7 @@ const applyFilters = () => {
   }
 }
 const refreshData = () => {
+  if (filters.value.rolling_24h_end) filters.value.rolling_24h_end = rollingEnd()
   invalidateModelStatsCache()
   loadLogs()
   loadStats(true)
@@ -546,7 +551,7 @@ const resetFilters = () => {
   const range = getLast24HoursRangeDates()
   startDate.value = range.start
   endDate.value = range.end
-  filters.value = { start_date: startDate.value, end_date: endDate.value, request_type: undefined, native_compaction_v2: null, billing_type: null, billing_mode: undefined }
+  filters.value = { rolling_24h_end: rollingEnd(), start_date: startDate.value, end_date: endDate.value, request_type: undefined, native_compaction_v2: null, billing_type: null, billing_mode: undefined }
   granularity.value = getGranularityForRange(startDate.value, endDate.value)
   applyFilters()
 }

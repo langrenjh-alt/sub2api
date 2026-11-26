@@ -870,7 +870,14 @@ func ProvideAPIKeyService(
 }
 
 // ProviderSet is the Wire provider set for all services
+func ProvideLargeCustomerBalanceService(repo LargeCustomerBalanceRepository) *LargeCustomerBalanceService {
+	s := NewLargeCustomerBalanceService(repo)
+	s.Start()
+	return s
+}
+
 var ProviderSet = wire.NewSet(
+	ProvideLargeCustomerBalanceService,
 	// Core services
 	ProvideAuthService,
 	NewPasskeyService,

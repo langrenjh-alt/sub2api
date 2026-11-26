@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <div class="grid grid-cols-2 gap-4 " :class="showProfit ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
     <ShCard class="card p-4 flex items-center gap-3">
       <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900/30 text-blue-600">
         <Icon name="document" size="md" />
@@ -79,6 +79,12 @@
         </p>
       </div>
     </ShCard>
+    <ShCard v-if="showProfit" class="card p-4 flex items-center gap-3">
+      <div class="rounded-lg bg-green-100 p-2 text-green-700 dark:bg-green-900/30"><Icon name="dollar" size="md" /></div>
+      <div><p class="text-xs font-medium text-gray-500">{{ t('usage.grossProfit') }}</p>
+        <p class="text-xl font-bold tabular-nums" :class="profit !== null && profit < 0 ? 'text-red-600' : 'text-green-600'">{{ profit === null ? '—' : '$' + profit.toFixed(4) }}</p>
+        <p class="text-xs text-gray-500">{{ t('usage.grossMargin') }}: {{ margin === null ? '—' : margin.toFixed(2) + '%' }}</p></div>
+    </ShCard>
     <ShCard class="card p-4 flex items-center gap-3">
       <div class="rounded-lg bg-purple-100 p-2 dark:bg-purple-900/30 text-purple-600">
         <Icon name="clock" size="md" />
@@ -98,6 +104,7 @@ import Icon from '@/components/icons/Icon.vue'
 
 const props = withDefaults(defineProps<{
   stats: (AdminUsageStatsResponse | UsageStatsResponse) | null
+  showProfit?: boolean
   showAccountCost?: boolean
   strikeStandardCost?: boolean
 }>(), {
@@ -111,6 +118,8 @@ const totalAccountCost = computed(() => {
   const stats = props.stats as (AdminUsageStatsResponse & { total_account_cost?: number }) | null
   return stats?.total_account_cost ?? null
 })
+const profit = computed(() => props.stats && totalAccountCost.value != null ? props.stats.total_actual_cost - totalAccountCost.value : null)
+const margin = computed(() => props.stats && props.stats.total_actual_cost > 0 && profit.value !== null ? profit.value / props.stats.total_actual_cost * 100 : null)
 const showAccountCost = computed(() => props.showAccountCost)
 const strikeStandardCost = computed(() => props.strikeStandardCost)
 

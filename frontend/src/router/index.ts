@@ -648,7 +648,10 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/admin/usage',
+    path: '/admin/large-customer-balances', name: 'AdminLargeCustomerBalances', component: () => import('@/views/admin/LargeCustomerBalancesView.vue'), meta: {requiresAdmin:true, requiresAuth:true, titleKey:'usage.balanceAlerts'}
+    },
+    {
+      path: '/admin/usage',
     name: 'AdminUsage',
     component: () => import('@/views/admin/UsageView.vue'),
     meta: {

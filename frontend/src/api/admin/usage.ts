@@ -81,6 +81,7 @@ export interface CreateUsageCleanupTaskRequest {
 }
 
 export interface AdminUsageQueryParams extends UsageQueryParams {
+  rolling_24h_end?: string
   user_id?: number
   exact_total?: boolean
   billing_mode?: string
@@ -126,6 +127,8 @@ export async function getStats(params: {
   stream?: boolean
   native_compaction_v2?: boolean | null
   upstream_model_mismatch?: boolean
+  billing_mode?: string
+  rolling_24h_end?: string
   period?: string
   start_date?: string
   end_date?: string
