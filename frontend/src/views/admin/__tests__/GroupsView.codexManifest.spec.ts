@@ -13,12 +13,14 @@ const {
   getUsageSummary,
   getCapacitySummary,
   getLiveCapability,
+  updateGroup,
 } = vi.hoisted(() => ({
   listGroups: vi.fn(),
   getModelAllowlistCandidates: vi.fn(),
   getUsageSummary: vi.fn(),
   getCapacitySummary: vi.fn(),
   getLiveCapability: vi.fn(),
+  updateGroup: vi.fn(),
 }));
 
 vi.mock("@/api/admin", () => ({
@@ -31,7 +33,7 @@ vi.mock("@/api/admin", () => ({
       getCapacitySummary,
       getLiveCapability,
       create: vi.fn(),
-      update: vi.fn(),
+      update: updateGroup,
       delete: vi.fn(),
       duplicate: vi.fn(),
       updateSortOrder: vi.fn(),
@@ -230,7 +232,6 @@ const mountView = () =>
         GroupCapacityBadge: true,
         GroupRateMultipliersModal: true,
         GroupRPMOverridesModal: true,
-        ReasoningEffortPolicyFields: true,
         CodexManifestAccountsField: CodexManifestAccountsFieldStub,
         PricingEntryCard: true,
         VueDraggable: true,
@@ -238,7 +239,7 @@ const mountView = () =>
     },
   });
 
-describe("GroupsView Codex manifest binding", () => {
+describe("GroupsView group editor", () => {
   beforeEach(() => {
     localStorage.clear();
     listGroups.mockReset();
@@ -246,6 +247,8 @@ describe("GroupsView Codex manifest binding", () => {
     getUsageSummary.mockReset();
     getCapacitySummary.mockReset();
     getLiveCapability.mockReset();
+    updateGroup.mockReset();
+    updateGroup.mockResolvedValue(sourceGroup);
 
     listGroups.mockResolvedValue({
       items: [sourceGroup],
@@ -258,6 +261,37 @@ describe("GroupsView Codex manifest binding", () => {
     getUsageSummary.mockResolvedValue([]);
     getCapacitySummary.mockResolvedValue([]);
     getLiveCapability.mockResolvedValue({ supported: false });
+  });
+
+  it.each([false, true])("loads and saves the free Ultrafast switch (initial: %s)", async (enabled) => {
+    listGroups.mockResolvedValueOnce({
+      items: [{ ...sourceGroup, free_openai_ultrafast: enabled }],
+      total: 1,
+      page: 1,
+      page_size: 20,
+      pages: 1,
+    });
+    const wrapper = mountView();
+    await flushPromises();
+
+    const editButton = wrapper.findAll("button").find((button) => button.text().includes("common.edit"));
+    expect(editButton).toBeTruthy();
+    await editButton!.trigger("click");
+    await flushPromises();
+
+    const toggle = wrapper.get('[data-testid="edit-free-openai-ultrafast"]');
+    expect(toggle.attributes("aria-checked")).toBe(String(enabled));
+    await toggle.trigger("click");
+    expect(toggle.attributes("aria-checked")).toBe(String(!enabled));
+    await wrapper.get("#edit-group-form").trigger("submit");
+    await flushPromises();
+
+    expect(updateGroup).toHaveBeenCalledWith(sourceGroup.id, expect.objectContaining({
+      free_openai_ultrafast: !enabled,
+      free_openai_fast: false,
+      force_openai_fast: false,
+    }));
+    wrapper.unmount();
   });
 
   it("preserves consecutive child updates on the reactive edit config", async () => {

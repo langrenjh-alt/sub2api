@@ -15,7 +15,7 @@ func TestAPIKeyAuthSnapshotGroupForceOpenAIFastRoundtrip(t *testing.T) {
 		User: &User{ID: 40, Status: StatusActive},
 		Group: &Group{
 			ID: groupID, Name: "fast-roundtrip", Platform: PlatformOpenAI, Status: StatusActive,
-			Hydrated: true, ForceOpenAIFast: true, FreeOpenAIFast: true,
+			Hydrated: true, ForceOpenAIFast: true, FreeOpenAIFast: true, FreeOpenAIUltrafast: true,
 		},
 	}
 	svc := &APIKeyService{}
@@ -32,5 +32,11 @@ func TestAPIKeyAuthSnapshotGroupForceOpenAIFastRoundtrip(t *testing.T) {
 	require.True(t, materialized.Group.Hydrated)
 	require.True(t, materialized.Group.ForceOpenAIFast)
 	require.True(t, materialized.Group.FreeOpenAIFast)
+	require.True(t, materialized.Group.FreeOpenAIUltrafast)
 	require.Equal(t, apiKeyAuthSnapshotVersion, cached.Snapshot.Version)
+
+	cached.Snapshot.Version--
+	_, used, err = svc.applyAuthCacheEntry(apiKey.Key, &cached)
+	require.NoError(t, err)
+	require.False(t, used, "previous snapshots need a fresh group read")
 }

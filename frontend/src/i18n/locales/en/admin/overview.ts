@@ -1275,11 +1275,13 @@ export default {
         enableAnyway: 'Enable anyway'
       },
       openaiFast: {
-        title: 'OpenAI Fast mode',
+        title: 'OpenAI service tiers',
         force: 'Force Fast (priority)',
         hint: 'Forces service_tier=priority on OpenAI requests in this group. The global Fast/Flex policy can still filter or block it. New requests update immediately after saving; existing WebSocket sessions must reconnect.',
         free: 'Free Fast',
-        freeHint: 'Fast requests in this group still use the priority tier, but customers are charged the equivalent Standard price.'
+        freeHint: 'Fast requests in this group still use the priority tier, but customers are charged the equivalent Standard price.',
+        freeUltrafast: 'Free Ultrafast',
+        freeUltrafastHint: 'Requests still use Ultrafast upstream. Charges, cost reporting, and usage records use Standard. Existing records are unchanged.'
       },
       invalidRequestFallback: {
         title: 'Invalid Request Fallback Group',

@@ -15,10 +15,13 @@ import (
 func TestGetByKeyForAuthCarriesGroupForceOpenAIFast(t *testing.T) {
 	ctx := context.Background()
 	suffix := time.Now().UnixNano()
-	group := mustCreateGroup(t, integrationEntClient, &service.Group{
+	groupRepo := NewGroupRepository(integrationEntClient, integrationDB)
+	group := &service.Group{
 		Name: fmt.Sprintf("fast-proj-group-%d", suffix), Platform: service.PlatformOpenAI,
-		RateMultiplier: 1, ForceOpenAIFast: true, FreeOpenAIFast: true,
-	})
+		Status: service.StatusActive, SubscriptionType: service.SubscriptionTypeStandard, RateMultiplier: 1,
+		ForceOpenAIFast: true, FreeOpenAIFast: true, FreeOpenAIUltrafast: true,
+	}
+	require.NoError(t, groupRepo.Create(ctx, group))
 	user := mustCreateUser(t, integrationEntClient, &service.User{
 		Email: fmt.Sprintf("fast-proj-%d@example.com", suffix), Concurrency: 5,
 	})
@@ -43,4 +46,12 @@ func TestGetByKeyForAuthCarriesGroupForceOpenAIFast(t *testing.T) {
 	require.NotNil(t, got.Group)
 	require.True(t, got.Group.ForceOpenAIFast)
 	require.True(t, got.Group.FreeOpenAIFast)
+	require.True(t, got.Group.FreeOpenAIUltrafast)
+
+	group.FreeOpenAIUltrafast = false
+	require.NoError(t, groupRepo.Update(ctx, group))
+	got, err = apiKeyRepo.GetByKeyForAuth(ctx, keyValue)
+	require.NoError(t, err)
+	require.NotNil(t, got.Group)
+	require.False(t, got.Group.FreeOpenAIUltrafast)
 }
