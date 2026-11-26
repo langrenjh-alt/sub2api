@@ -1,3 +1,6 @@
+-- Bound the brief table lock during the rolling upgrade.
+SET LOCAL lock_timeout = '5s';
+
 ALTER TABLE groups
     ADD COLUMN IF NOT EXISTS free_openai_ultrafast BOOLEAN NOT NULL DEFAULT FALSE;
 
