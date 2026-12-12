@@ -85,7 +85,10 @@ func TestOpenAIHTTPPhaseRealTransport(t *testing.T) {
 				time.Sleep(180 * time.Millisecond)
 				w.Header().Set("Content-Type", "text/event-stream")
 				w.WriteHeader(http.StatusOK)
-				w.(http.Flusher).Flush()
+				if err := http.NewResponseController(w).Flush(); err != nil {
+					t.Errorf("flush test response headers: %v", err)
+					return
+				}
 				time.Sleep(60 * time.Millisecond)
 				_, _ = io.WriteString(w, "data: test\n\n")
 			}))
@@ -119,8 +122,12 @@ func TestOpenAIHTTPPhaseRealTransport(t *testing.T) {
 			require.GreaterOrEqual(t, snap.UploadMS, int64(100))
 			require.GreaterOrEqual(t, snap.AfterWriteHeadersMS, int64(160))
 			require.GreaterOrEqual(t, snap.FirstBodyByteMS-snap.ResponseHeadersMS, int64(40))
-			require.Equal(t, []string{"begin", "headers", "body_closed"}, []string{logs.All()[0].ContextMap()["phase"].(string), logs.All()[1].ContextMap()["phase"].(string), logs.All()[2].ContextMap()["phase"].(string)})
-			for _, e := range logs.All() {
+			entries := logs.All()
+			require.GreaterOrEqual(t, len(entries), 3)
+			for i, phase := range []string{"begin", "headers", "body_closed"} {
+				require.Equal(t, phase, entries[i].ContextMap()["phase"])
+			}
+			for _, e := range entries {
 				raw, _ := json.Marshal(e.ContextMap())
 				require.NotContains(t, string(raw), "PRIVATE_")
 			}

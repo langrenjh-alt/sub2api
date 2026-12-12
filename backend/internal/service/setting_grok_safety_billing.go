@@ -56,15 +56,7 @@ func grokSafetyBillingConfigDefaults(cfg *config.Config) GrokSafetyRejectionBill
 	if cfg != nil {
 		params = GrokSafetyBillingParametersFromConfig(cfg.Gateway.Grok.SafetyRejectionBilling)
 	}
-	return GrokSafetyRejectionBillingSettings{
-		Enabled:           params.Enabled,
-		AmountUSD:         params.AmountUSD,
-		CacheReadRatioMin: params.CacheReadRatioMin,
-		CacheReadRatioMax: params.CacheReadRatioMax,
-		OutputTokensMin:   params.OutputTokensMin,
-		OutputTokensMax:   params.OutputTokensMax,
-		MaxInputTokens:    params.MaxInputTokens,
-	}
+	return GrokSafetyRejectionBillingSettings(params)
 }
 
 // GrokSafetyRejectionBillingDefaults 返回配置文件里的默认值（后台展示 fallback）。

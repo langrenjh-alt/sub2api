@@ -39,7 +39,7 @@ async function load(){const [r,h]=await Promise.all([apiClient.get<Rule[]>(path)
 async function run(f:()=>Promise<void>){if(busy.value)return;busy.value=true;message.value='';try{await f()}catch(e:any){message.value=e?.response?.data?.message || e?.message || '操作失败'}finally{busy.value=false}}
 function refresh(){return run(load)}
 function start(r?:Rule){message.value='';query.value='';matches.value=[];draft.value=r?{...r,webhook_secret:''}:{id:0,user_id:0,email:'',balance:0,threshold:100,enabled:true,sse_enabled:true,webhook_url:''}}
-function selectUser(m:SimpleUser){if(draft.value){draft.value.user_id=m.id;draft.value.email=m.email};query.value='';matches.value=[]}
+function selectUser(m:SimpleUser){if(draft.value){draft.value.user_id=m.id;draft.value.email=m.email}query.value='';matches.value=[]}
 function save(){return run(async()=>{await apiClient.post(path,draft.value);draft.value=null;await load();message.value='规则已保存。'})}
 function test(r:Rule){return run(async()=>{await apiClient.post(path+'/'+r.id+'/test');await load();message.value='测试提醒已入队，不改变余额和告警状态。'})}
 function remove(r:Rule){if(window.confirm('移除 '+r.email+' 的监控规则？'))return run(async()=>{await apiClient.delete(path+'/'+r.id);await load()})}

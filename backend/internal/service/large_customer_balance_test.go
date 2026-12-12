@@ -20,7 +20,7 @@ func TestLargeCustomerSignedWebhook(t *testing.T) {
 	s.client.Transport = balanceTestTransport(func(r *http.Request) (*http.Response, error) {
 		b, _ := io.ReadAll(r.Body)
 		m := hmac.New(sha256.New, []byte("fixture"))
-		m.Write(b)
+		_, _ = m.Write(b)
 		if r.Header.Get("X-Sub2API-Signature") != "sha256="+hex.EncodeToString(m.Sum(nil)) || r.Header.Get("X-Sub2API-Event-ID") != "17" || !strings.Contains(string(b), "large_customer.balance_low") {
 			t.Fatal("bad delivery")
 		}

@@ -96,7 +96,7 @@ func cmv2ExternalTables() []cmv2ExternalTable {
 // ProvideChannelMonitorV2Repository wires the local fact store and, when
 // configured, the external sub2api database V2 copies from.
 func ProvideChannelMonitorV2Repository(db *sql.DB, cfg *config.Config) service.ChannelMonitorV2Repository {
-	repo := NewChannelMonitorV2Repository(db).(*channelMonitorV2Repository)
+	repo := &channelMonitorV2Repository{db: db}
 	if cfg != nil && cfg.ChannelMonitorV2.Source.Active() {
 		repo.source = cmv2ExternalSource{enabled: true, dsn: cfg.ChannelMonitorV2.Source.DSN()}
 	}
@@ -360,29 +360,29 @@ func cmv2ScanRow(rows *sql.Rows, columns []string) ([]any, error) {
 func cmv2InsertBatch(ctx context.Context, tx *sql.Tx, table string, columns []string, rows [][]any) error {
 	var b strings.Builder
 	args := make([]any, 0, len(rows)*len(columns))
-	b.WriteString("INSERT INTO ")
-	b.WriteString(table)
-	b.WriteString(" (")
-	b.WriteString(strings.Join(columns, ","))
-	b.WriteString(") VALUES ")
+	_, _ = b.WriteString("INSERT INTO ")
+	_, _ = b.WriteString(table)
+	_, _ = b.WriteString(" (")
+	_, _ = b.WriteString(strings.Join(columns, ","))
+	_, _ = b.WriteString(") VALUES ")
 	n := 1
 	for i, row := range rows {
 		if i > 0 {
-			b.WriteByte(',')
+			_ = b.WriteByte(',')
 		}
-		b.WriteByte('(')
+		_ = b.WriteByte('(')
 		for c := range columns {
 			if c > 0 {
-				b.WriteByte(',')
+				_ = b.WriteByte(',')
 			}
-			b.WriteByte('$')
-			b.WriteString(strconv.Itoa(n))
+			_ = b.WriteByte('$')
+			_, _ = b.WriteString(strconv.Itoa(n))
 			n++
 			args = append(args, row[c])
 		}
-		b.WriteByte(')')
+		_ = b.WriteByte(')')
 	}
-	b.WriteString(" ON CONFLICT DO NOTHING")
+	_, _ = b.WriteString(" ON CONFLICT DO NOTHING")
 	_, err := tx.ExecContext(ctx, b.String(), args...)
 	return err
 }

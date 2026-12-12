@@ -209,7 +209,7 @@ func (b *BEpusdt) postJSON(ctx context.Context, path string, payload map[string]
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, bepusdtMaxResponseSize))
 	if err != nil {
 		return err

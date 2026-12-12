@@ -49,7 +49,7 @@ func TestParseBEpusdtNetworks(t *testing.T) {
 
 	t.Run("custom trade type disables the picker", func(t *testing.T) {
 		got := ParseBEpusdtNetworks(map[string]string{"tradeType": "usdc.polygon"})
-		if got != nil && len(got) != 0 {
+		if len(got) != 0 {
 			t.Fatalf("got %v, want none", got)
 		}
 	})

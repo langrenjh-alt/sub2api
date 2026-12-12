@@ -122,7 +122,11 @@ func (s *HomepageStatusService) GetSummary(ctx context.Context) (*HomepageStatus
 		if loaded.Err != nil {
 			return nil, loaded.Err
 		}
-		return cloneHomepageStatusSummary(loaded.Val.(*HomepageStatusSummary)), nil
+		summary, ok := loaded.Val.(*HomepageStatusSummary)
+		if !ok {
+			return nil, fmt.Errorf("unexpected homepage summary type %T", loaded.Val)
+		}
+		return cloneHomepageStatusSummary(summary), nil
 	}
 }
 
@@ -151,12 +155,12 @@ func emptyHomepageStatusSummary() *HomepageStatusSummary {
 
 func homepageStatusRuntimeCacheKey(runtime HomepageStatusRuntime) string {
 	var key strings.Builder
-	key.WriteString("monitor=")
-	key.WriteString(strconv.FormatBool(runtime.ChannelMonitorEnabled))
-	key.WriteString(";groups=")
+	_, _ = key.WriteString("monitor=")
+	_, _ = key.WriteString(strconv.FormatBool(runtime.ChannelMonitorEnabled))
+	_, _ = key.WriteString(";groups=")
 	for _, id := range runtime.GroupIDs {
-		key.WriteString(strconv.FormatInt(id, 10))
-		key.WriteByte(',')
+		_, _ = key.WriteString(strconv.FormatInt(id, 10))
+		_ = key.WriteByte(',')
 	}
 	return key.String()
 }

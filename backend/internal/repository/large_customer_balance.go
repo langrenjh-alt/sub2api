@@ -21,7 +21,7 @@ func (r *largeCustomerBalanceRepository) List(ctx context.Context) ([]service.La
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := make([]service.LargeCustomerBalanceRule, 0)
 	for rows.Next() {
 		var v service.LargeCustomerBalanceRule
@@ -57,7 +57,7 @@ func (r *largeCustomerBalanceRepository) Evaluate(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 	var locked bool
 	if err = tx.QueryRowContext(ctx, `SELECT pg_try_advisory_xact_lock(725498151)`).Scan(&locked); err != nil {
 		return err
@@ -86,7 +86,7 @@ func (r *largeCustomerBalanceRepository) Test(ctx context.Context, id int64) err
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 	if _, err = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(725498151)`); err != nil {
 		return err
 	}
@@ -114,7 +114,7 @@ func (r *largeCustomerBalanceRepository) Events(ctx context.Context, after int64
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := make([]service.LargeCustomerBalanceEvent, 0)
 	for rows.Next() {
 		var e service.LargeCustomerBalanceEvent

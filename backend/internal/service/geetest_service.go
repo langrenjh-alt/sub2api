@@ -38,12 +38,12 @@ func (c GeetestChallenge) valid() bool {
 
 // GeetestVerifyResponse is the response returned by GEETEST v4's validate API.
 type GeetestVerifyResponse struct {
-	Result      string                 `json:"result"`
-	Reason      string                 `json:"reason"`
-	Status      string                 `json:"status,omitempty"`
-	Code        string                 `json:"code,omitempty"`
-	Message     string                 `json:"msg,omitempty"`
-	CaptchaArgs map[string]interface{} `json:"captcha_args,omitempty"`
+	Result      string         `json:"result"`
+	Reason      string         `json:"reason"`
+	Status      string         `json:"status,omitempty"`
+	Code        string         `json:"code,omitempty"`
+	Message     string         `json:"msg,omitempty"`
+	CaptchaArgs map[string]any `json:"captcha_args,omitempty"`
 }
 
 func (r *GeetestVerifyResponse) successful() bool {

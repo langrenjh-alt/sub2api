@@ -19,7 +19,7 @@ func TestLargeCustomerBalancePostgres(t *testing.T) {
 	}
 	db, err := sql.Open("postgres", dsn)
 	require.NoError(t, err)
-	defer db.Close()
+	defer func() { require.NoError(t, db.Close()) }()
 	c := context.Background()
 	var dbname string
 	require.NoError(t, db.QueryRow("SELECT current_database()").Scan(&dbname))

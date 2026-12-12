@@ -129,6 +129,9 @@ func (s *LargeCustomerBalanceService) tick(ctx context.Context) {
 	}
 }
 
+// Validation messages use the same field label as the admin form.
+const balanceWebhookLabel = "Webhook"
+
 func ValidateLargeCustomerBalanceRule(r LargeCustomerBalanceRule) error {
 	if r.UserID <= 0 || r.Threshold < 0 || math.IsNaN(r.Threshold) || math.IsInf(r.Threshold, 0) || r.Threshold > 1e11 {
 		return fmt.Errorf("用户和余额阈值无效")
@@ -137,7 +140,7 @@ func ValidateLargeCustomerBalanceRule(r LargeCustomerBalanceRule) error {
 		return fmt.Errorf("请至少启用 SSE 或 webhook")
 	}
 	if len(r.WebhookSecret) > 512 {
-		return fmt.Errorf("Webhook 密钥过长")
+		return fmt.Errorf("%s 密钥过长", balanceWebhookLabel)
 	}
 	if r.WebhookURL != "" {
 		if err := validateLargeCustomerWebhookURL(r.WebhookURL); err != nil {
@@ -149,13 +152,13 @@ func ValidateLargeCustomerBalanceRule(r LargeCustomerBalanceRule) error {
 func validateLargeCustomerWebhookURL(raw string) error {
 	u, err := url.Parse(raw)
 	if err != nil || len(raw) > 2048 {
-		return fmt.Errorf("Webhook URL 无效")
+		return fmt.Errorf("%s URL 无效", balanceWebhookLabel)
 	}
 	if u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Fragment != "" {
-		return fmt.Errorf("Webhook 必须使用不含用户名、密码或片段的 HTTPS URL")
+		return fmt.Errorf("%s 必须使用不含用户名、密码或片段的 HTTPS URL", balanceWebhookLabel)
 	}
 	if ip := net.ParseIP(u.Hostname()); ip != nil && !largeCustomerPublicIP(ip) {
-		return fmt.Errorf("Webhook 目标必须为公网地址")
+		return fmt.Errorf("%s 目标必须为公网地址", balanceWebhookLabel)
 	}
 	return nil
 }
@@ -234,7 +237,7 @@ func (s *LargeCustomerBalanceService) deliver(ctx context.Context, e *LargeCusto
 	if err != nil {
 		return "webhook transport failed"
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Sprintf("webhook HTTP %d", resp.StatusCode)
