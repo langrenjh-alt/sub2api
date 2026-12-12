@@ -149,6 +149,8 @@ func (s *OpenAIGatewayService) RecordGrokSafetyRejectionUsage(ctx context.Contex
 	if in.APIKey == nil || in.APIKey.User == nil || in.Account == nil || in.Account.Platform != PlatformGrok {
 		return nil
 	}
+	// Use the same concrete platform for the initial price lookup and recordAppliedUsage.
+	ctx = usagePricingContext(ctx, in.APIKey, in.Account.Platform)
 	params := s.GrokSafetyRejectionBillingParameters(ctx)
 	if !params.Enabled || params.AmountUSD <= 0 {
 		return nil
